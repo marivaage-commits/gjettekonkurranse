@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <title>Gjettekonkurranse – Tospråktesten</title>
+  https://cdn.jsdelivr.net/npm/chart.js</script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    input, button { margin: 5px; }
+    canvas { max-width: 600px; }
+  </style>
+</head>
+<body>
+  <h1>Gjettekonkurranse: Tospråktesten på arabisk</h1>
+  <p>Gjett hvor mange søkere vi får! Skriv inn et tall mellom 0 og 500 og ditt navn eller initialer.</p>
+
+  <form id="guessForm">
+    <input type="text" id="name" placeholder="Navn eller initialer" required>
+    <input type="number" id="guess" placeholder="Tall (0–500)" min="0" max="500" required>
+    <button type="submit">Send inn</button>
+  </form>
+
+  <h2>Innsendte gjetninger</h2>
+  <ul id="guessList"></ul>
+
+  <h2>Grafisk oversikt</h2>
+  <canvas id="guessChart"></canvas>
+
+  <script>
+    const form = document.getElementById('guessForm');
+    const guessList = document.getElementById('guessList');
+    const ctx = document.getElementById('guessChart').getContext('2d');
+
+    let guesses = [];
+
+    const chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Gjettet tall',
+          data: [],
+          backgroundColor: 'rgba(54, 162, 235, 0.6)'
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true, max: 500 }
+        }
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const guess = parseInt(document.getElementById('guess').value);
+
+      if (!name || isNaN(guess) || guess < 0 || guess > 500) return;
+
+      guesses.push({ name, guess });
+
+      const li = document.createElement('li');
+      li.textContent = `${name}: ${guess}`;
+      guessList.appendChild(li);
+
+      chart.data.labels.push(name);
+      chart.data.datasets[0].data.push(guess);
+      chart.update();
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>
